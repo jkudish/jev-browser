@@ -438,7 +438,9 @@ Configuration is automatic when possible. With no typing overrides set, the serv
 | OpenAI | `OPENAI_API_KEY` starting with `sk-` | `gpt-5.6-luna` |
 | OpenRouter | `OPENROUTER_API_KEY` starting with `sk-or-` | `google/gemini-2.5-flash-lite` |
 | Anthropic | `ANTHROPIC_API_KEY` starting with `sk-ant-` | `claude-haiku-4.5` |
-| Google | `GEMINI_API_KEY` or `GOOGLE_GENERATIVE_AI_API_KEY` starting with `AIza` | `gemini-2.5-flash` |
+| Google | `GEMINI_API_KEY` or `GOOGLE_GENERATIVE_AI_API_KEY` starting with `AIza` | `gemini-3.1-flash-lite` |
+
+Google typing uses minimal thinking for short form values and search queries; Jev still chooses browser actions. This explicit model avoids Google's December 1, 2026 reroute of `gemini-2.5-flash`. As of November 30, Google's standard paid text rates for 3.1 Flash-Lite are $0.25/M input tokens and $1.50/M output tokens (including thinking), lower than 3.5 Flash-Lite's $0.30/M and $2.50/M. See [Google pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite) and [model deprecations](https://ai.google.dev/gemini-api/docs/deprecations). Other providers' defaults are unchanged.
 
 Mind the trap in that order: a stale `OPENAI_API_KEY` left in the environment silently wins detection even when your real key is OpenRouter's. `typing_provider` in the result always names what a run actually used.
 

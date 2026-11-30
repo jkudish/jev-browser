@@ -738,7 +738,7 @@ test("resolveTypingSelection auto-detects in candidate order (a stale openai key
   assert.equal(or.modelId, "google/gemini-2.5-flash-lite"); // code default, not the stale README one
   const google = resolveTypingSelection({ GEMINI_API_KEY: "AIza-google-key-0123456789" });
   assert.equal(google.provider, "google");
-  assert.equal(google.modelId, "gemini-2.5-flash");
+  assert.equal(google.modelId, "gemini-3.1-flash-lite");
   // malformed or too-short keys never auto-detect
   assert.equal(resolveTypingSelection({ OPENAI_API_KEY: "sk-short" }), null);
   assert.equal(resolveTypingSelection({ OPENROUTER_API_KEY: "not-an-or-key-01234567890" }), null);
@@ -988,7 +988,7 @@ test("generateTextToType: BASE_URL routes every named provider to the configured
   }
 });
 
-test("generateTextToType: google switches thinking off and raises the cap", async () => {
+test("generateTextToType: google defaults to 3.1 Flash-Lite with minimal thinking", async () => {
   const realFetch = globalThis.fetch;
   let seen;
   globalThis.fetch = async (url, init) => {
@@ -1001,15 +1001,16 @@ test("generateTextToType: google switches thinking off and raises the cap", asyn
   try {
     const generator = createTypingGenerator({ GEMINI_API_KEY: "AIza-google-key-0123456789" });
     assert.equal(generator.provider, "google");
+    assert.equal(generator.modelId, "gemini-3.1-flash-lite");
     const out = await generateTextToType(new AbortController().signal, generator, "task", "the search box", "https://x.test/");
     assert.deepEqual(out, { ok: true, text: "ristretto", via: "google" });
-    assert.match(seen.url, /generativelanguage\.googleapis\.com/);
+    assert.match(seen.url, /generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-3\.1-flash-lite:generateContent$/);
     // Gemini thinks by default and can spend a 48-token cap on hidden thoughts,
-    // returning nothing: thinking is switched off (budget 0 on 2.5) and the
-    // cap raised, via generationConfig.thinkingConfig. The openrouter
+    // returning nothing: thinking is minimized on the default 3.1 model and
+    // the cap raised, via generationConfig.thinkingConfig. The openrouter
     // reasoning namespace must not leak into any google request.
     assert.equal(seen.body.generationConfig.maxOutputTokens, 256);
-    assert.deepEqual(seen.body.generationConfig.thinkingConfig, { thinkingBudget: 0 });
+    assert.deepEqual(seen.body.generationConfig.thinkingConfig, { thinkingLevel: "minimal" });
     assert.equal(seen.body.generationConfig.reasoning, undefined);
     assert.equal(seen.body.reasoning, undefined);
 
@@ -1022,6 +1023,7 @@ test("generateTextToType: google switches thinking off and raises the cap", asyn
     // and "minimal" (3.x), and pre-2.5 models have no thinking config at all.
     // They keep their default thinking and only take the raised cap.
     const cases = [
+      ["gemini-2.5-flash", { thinkingBudget: 0 }],
       ["gemini-2.5-flash-lite", { thinkingBudget: 0 }],
       ["gemini-2.5-pro", undefined],
       ["gemini-3.1-pro-preview", undefined],
