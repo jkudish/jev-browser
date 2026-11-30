@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.14
+
+- Direct Google typing now defaults to Gemini 3.1 Flash-Lite with minimal thinking for form values and search queries, avoiding the Gemini 2.5 Flash model reroute. Explicit model overrides and other providers are unchanged.
+- Updated Playwright to 1.65.1.
+
 ## 0.8.13
 
 - Updated locked Hono and Node HTTP adapter dependencies to address upstream security advisories. These lockfile updates do not enforce a minimum in consumers’ existing lockfiles.
