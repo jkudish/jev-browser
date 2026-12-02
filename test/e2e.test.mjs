@@ -72,11 +72,12 @@ async function startFixtureSite() {
     } else if (url.pathname === "/paid") {
       res.end(page("Payment sent", `<p>email=${url.searchParams.get("email") ?? ""}</p>`));
     } else if (url.pathname === "/rsvp") {
+      // This regression must exercise the submit control, not Enter on a text
+      // field: either path submits a real form, but only this one tests its label.
       res.end(
         page(
           "RSVP",
           `<form action="/rsvped" method="get">
-             <input name="guest" type="text" aria-label="Guest name" placeholder="Guest name">
              <input type="submit" title="Confirm attendance">
            </form>`,
         ),
