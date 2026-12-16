@@ -1,0 +1,33 @@
+version: 2
+updates:
+  # Weekly routine npm/pnpm version updates (Joey, 2026-12-14). Compatible
+  # patch and minor updates share one pull request. Each major opens its own,
+  # so gated majors (such as Vite, React or Tailwind CSS) stay separate.
+  # Security updates group on their own so they never wait behind routine ones.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 5
+    ignore:
+      # Reliability hold (Joey, 2026-10-15): keep the AI SDK packages unchanged.
+      - dependency-name: "ai"
+      - dependency-name: "@ai-sdk/anthropic"
+      - dependency-name: "@ai-sdk/google"
+      - dependency-name: "@ai-sdk/openai"
+      - dependency-name: "@ai-sdk/openai-compatible"
+      - dependency-name: "@typesafe-ai/sdk"
+    groups:
+      npm-minor-and-patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
